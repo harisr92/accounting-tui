@@ -1,0 +1,42 @@
+name: Audit
+
+# Checks Cargo.lock against the RustSec advisory database: on every change to the Rust
+# dependencies, and weekly, so an advisory published while nothing is pushed still shows up.
+# Known warnings are listed, with their plan, in .cargo/audit.toml.
+on:
+  push:
+    branches: [ "trunk" ]
+    paths:
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/audit.toml"
+      - ".github/workflows/audit.yml"
+  pull_request:
+    branches: [ "trunk" ]
+    paths:
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/audit.toml"
+      - ".github/workflows/audit.yml"
+  schedule:
+    # Mondays 06:00 UTC, before Dependabot's weekly PRs are read
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      # A vulnerability fails the job, and so does a new unmaintained, unsound or yanked crate
+      - name: Audit Cargo.lock
+        run: cargo audit --deny warnings
