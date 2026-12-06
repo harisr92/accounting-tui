@@ -14,7 +14,7 @@ repository = "https://github.com/harisr92/accounting-tui"
 [workspace.dependencies]
 accounting-core = { git = "https://github.com/harisr92/accounting-blue.git", rev = "0700ab4976b3193a69d63b6fe4c8e6d14ec35c23", features = ["pdf"] }
 async-trait = "0.1.92"
-base64 = "0.22"
+base64 = "0.23"
 bigdecimal = { version = "0.4", features = ["serde"] }
 chrono = { version = "0.4", features = ["serde"] }
 color-eyre = "0.6.5"
