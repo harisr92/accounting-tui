@@ -1,0 +1,17 @@
+# cargo audit settings, read by `cargo audit` here and in .github/workflows/audit.yml.
+#
+# CI runs it with `--deny warnings`, so a vulnerability, or a crate newly found unmaintained,
+# unsound or yanked, fails the build until someone decides about it. Each ID below is a known
+# warning with a plan to remove it (docs/dependency-maintenance.md): take it off this list as
+# soon as `cargo tree -i <crate>` prints nothing. Never list a vulnerability here.
+
+[advisories]
+ignore = [
+    # chrono is unmaintained: move to jiff, accounting-core first (plan step 3)
+    "RUSTSEC-2026-0543",
+    # zvariant, zbus_names and zvariant_derive are unmaintained, merged into zbus 6. They come
+    # only from keyring's Linux store through zbus 5 (plan step 2)
+    "RUSTSEC-2026-0370",
+    "RUSTSEC-2026-0371",
+    "RUSTSEC-2026-0372",
+]
