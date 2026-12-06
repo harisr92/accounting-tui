@@ -4,21 +4,23 @@ import 'package:go_router/go_router.dart';
 
 import '../compter.dart';
 import '../forms/client_form.dart';
+import '../forms/project_forms.dart';
 import '../notice.dart';
 import '../router.dart';
 import '../rust/api/clients.dart';
 import '../rust/api/error.dart';
 import '../subscription/paywall.dart';
+import '../ui/collapsing_fab.dart';
 import '../ui/figures.dart';
 import '../ui/glass.dart';
 import '../ui/large_title.dart';
 import '../ui/record_tile.dart';
 import '../ui/section.dart';
-import '../ui/theme.dart';
 import 'clients_screen.dart';
 
 /// One client: what they owe, their address, their projects and every invoice issued to them.
-/// Tapping a project or an invoice opens it. The menu corrects the client's details, renames
+/// Tapping a project or an invoice opens it, and the button starts a new project for them, their
+/// details filled in. The menu corrects the client's details, renames
 /// them, or merges them into another client, and their open projects too if asked; issued
 /// invoices never change, so old names stay on the client as aliases. A client with no projects
 /// or invoices left can be removed from the menu too.
@@ -31,40 +33,71 @@ class ClientScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final client = ref.watch(clientProvider(id));
     return LargeTitleScope(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: TitleBar(
-          title: client.value?.name ?? 'Client',
-          actions: [
-            if (client.value case final detail?)
-              PopupMenuButton<Future<void> Function()>(
-                tooltip: 'Change client',
-                icon: const Icon(Icons.edit_outlined),
-                onSelected: (action) => action(),
-                itemBuilder: (_) => [
-                  for (final (change, label) in _changes)
-                    PopupMenuItem(
-                      value: () => _change(context, ref, detail, change),
-                      child: Text(label),
-                    ),
-                  // Only a client with nothing filed under them can go
-                  if (detail.projects.isEmpty && detail.invoices.isEmpty)
-                    PopupMenuItem(
-                      value: () => _remove(context, ref, detail),
-                      child: const Text('Remove client'),
-                    ),
-                ],
-              ),
-          ],
-        ),
-        body: client.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Center(child: Text('$error')),
-          data: (detail) => _ClientBody(detail),
+      child: FabScrollScope(
+        child: Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: TitleBar(
+            title: client.value?.name ?? 'Client',
+            actions: [
+              if (client.value case final detail?)
+                PopupMenuButton<Future<void> Function()>(
+                  tooltip: 'Change client',
+                  icon: const Icon(Icons.edit_outlined),
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => [
+                    for (final (change, label) in _changes)
+                      PopupMenuItem(
+                        value: () => _change(context, ref, detail, change),
+                        child: Text(label),
+                      ),
+                    // Only a client with nothing filed under them can go
+                    if (detail.projects.isEmpty && detail.invoices.isEmpty)
+                      PopupMenuItem(
+                        value: () => _remove(context, ref, detail),
+                        child: const Text('Remove client'),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+          body: client.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => Center(child: Text('$error')),
+            data: (detail) => _ClientBody(detail),
+          ),
+          floatingActionButton: switch (client.value) {
+            final detail? => CollapsingFab(
+              icon: Icons.add,
+              label: 'New project',
+              onPressed: () => _newProject(context, ref, detail),
+            ),
+            null => null,
+          },
         ),
       ),
     );
   }
+}
+
+/// A new project for [client], their details filled in; opened once saved, so Back returns here
+Future<void> _newProject(
+  BuildContext context,
+  WidgetRef ref,
+  ClientDetail client,
+) async {
+  final created = await projectForm(
+    context,
+    ref.read(compterProvider),
+    client: client,
+  );
+  if (created == null || !context.mounted) return;
+  // This client lists the project now, the list counts it, and the Projects tab shows it: a new
+  // project isn't archived, so that list stops showing only archived ones
+  ref.read(archivedOnlyProvider.notifier).choose(false);
+  ref.invalidate(clientProvider(client.id));
+  ref.invalidate(clientsProvider);
+  ref.invalidate(projectsProvider);
+  context.push('/projects/${created.id}');
 }
 
 enum _Change { edit, rename, merge }
@@ -141,7 +174,8 @@ class _ClientBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenList(
-      bottom: gutter,
+      // Room for the button over the last row
+      bottom: 96,
       children: [
         LargeTitle(
           icon: Icons.person,

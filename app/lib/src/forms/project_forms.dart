@@ -12,16 +12,19 @@ const _amount = TextInputType.numberWithOptions(decimal: true);
 /// What projects and the profile can be billed in, as Rust names them
 const currencies = ['INR', 'USD', 'GBP', 'EUR'];
 
-/// New project, or [existing] edited with the form filled from it. The client can be picked
-/// from those billed before, which fills in their details. A client with a country is abroad:
+/// New project, or [existing] edited with the form filled from it. A new project started from a
+/// client's page begins with [client]'s name and details, still editable. The client can be
+/// picked from those billed before, which fills in their details. A client with a country is abroad:
 /// an export, billed in any currency. One in India without a GSTIN needs a state, the place of
 /// supply; with a GSTIN the state is the GSTIN's. A blank rate is fixed price.
 Future<ProjectDetail?> projectForm(
   BuildContext context,
   CompterApp app, {
   ProjectDetail? existing,
+  ClientDetail? client,
 }) {
   final values = existing?.edit;
+  final details = client?.edit;
   return FormDialog.show(
     context,
     title: existing == null ? 'New project' : 'Edit project',
@@ -36,16 +39,16 @@ Future<ProjectDetail?> projectForm(
         InputField.clientName,
         'Client',
         hint: 'e.g. Acme Pvt Ltd',
-        initial: values?.clientName ?? '',
+        initial: values?.clientName ?? client?.name ?? '',
         pick: (context) => _pickClient(context, app),
         pickTooltip: 'Earlier clients',
       ),
       ...clientFields(
-        gstin: values?.clientGstin,
-        state: values?.clientState,
-        country: values?.clientCountry,
-        address: values?.clientAddress,
-        currency: values?.currency,
+        gstin: values?.clientGstin ?? details?.gstin,
+        state: values?.clientState ?? details?.state,
+        country: values?.clientCountry ?? details?.country,
+        address: values?.clientAddress ?? details?.address,
+        currency: values?.currency ?? details?.currency,
       ),
       FieldSpec(
         InputField.hourlyRate,
