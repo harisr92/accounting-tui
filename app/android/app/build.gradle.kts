@@ -23,7 +23,9 @@ val hasUploadKey = uploadKey.getProperty("storeFile") != null
 
 android {
     namespace = "app.compter"
-    compileSdk = flutter.compileSdkVersion
+    // androidx.core 1.19 needs API 37 to compile against; Flutter's default is still 36. Only
+    // the APIs the build sees change: targetSdk and minSdk stay Flutter's
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -79,5 +81,5 @@ dependencies {
     // would apply the Kotlin Gradle Plugin, which Flutter is dropping for plugins
     implementation("com.google.android.play:review:2.0.2")
     // FileProvider, which hands a PDF to the phone's viewer (MainActivity)
-    implementation("androidx.core:core:1.13.1")
+    implementation("androidx.core:core:1.19.1")
 }
