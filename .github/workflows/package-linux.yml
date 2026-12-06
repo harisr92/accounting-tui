@@ -75,7 +75,7 @@ jobs:
           tar -czf "dist/compter-tui-linux-${{ matrix.arch }}.tar.gz" -C "target/${{ matrix.target }}/release" compter-tui
 
       - name: Upload Artifacts to Run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-binaries-${{ matrix.arch }}
           path: dist/*.tar.gz
@@ -101,7 +101,7 @@ jobs:
           cat SHA256SUMS-linux.txt
 
       - name: Upload Checksums to Run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-checksums
           path: dist/SHA256SUMS-linux.txt
