@@ -68,6 +68,34 @@ void main() {
     expect(find.text('Invoices · 2'), findsOneWidget);
   });
 
+  testWidgets('a new project from a client starts with their details', (
+    tester,
+  ) async {
+    await openClients(tester);
+    await tester.tap(find.text('Initrode GmbH'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('New project'));
+    await settle(tester);
+
+    String field(String label) => tester
+        .widget<TextField>(find.widgetWithText(TextField, label))
+        .controller!
+        .text;
+    expect(field('Client'), 'Initrode GmbH');
+    expect(field('Country'), 'Germany');
+    expect(find.text('EUR'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Pen Test');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    // The new project opens over the client, and back shows it listed there
+    expect(find.text('Add milestone'), findsOneWidget);
+    await tester.pageBack();
+    await settle(tester);
+    expect(find.text('Projects · 2 projects'), findsOneWidget);
+    expect(find.text('Pen Test'), findsOneWidget);
+  });
+
   testWidgets('search narrows the clients', (tester) async {
     await openClients(tester);
     await tester.tap(find.byTooltip('Search'));

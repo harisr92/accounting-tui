@@ -18,6 +18,7 @@ use crate::ui::selection::{Nav, Selection};
 use crate::ui::theme::Theme;
 use crate::ui::view::{Action, KeyHint, Notice, View};
 use crate::ui::views::payment::payment_form;
+use crate::ui::views::project_form;
 use compter_core::domain::{
     Client, Currency, Discount, ExchangeRate, InvoiceNumber, Milestone, MilestoneId, MilestoneSort,
     MilestoneStatus, Project, ProjectId, ProjectSummary,
@@ -476,7 +477,7 @@ impl<R: Repository> ProjectsView<R> {
         self.modal = Some(match picker.handle_key(key) {
             ListEvent::Picked(index) => {
                 if let Some(client) = clients.get(index) {
-                    forms::fill_client(&mut form, client);
+                    project_form::fill_client(&mut form, client);
                 }
                 Modal::Form(kind, form)
             }
@@ -497,7 +498,7 @@ impl<R: Repository> ProjectsView<R> {
         if clients.is_empty() {
             return Ok(None);
         }
-        let items = clients.iter().map(forms::client_item).collect();
+        let items = clients.iter().map(project_form::client_item).collect();
         Ok(Some((clients, ListPicker::new("Earlier clients", items))))
     }
 
