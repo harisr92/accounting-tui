@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # A release without them can't sign in to Drive, and the phone syncs only through Drive
       - name: Check the Google sign-in client is set

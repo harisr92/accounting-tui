@@ -23,7 +23,7 @@ jobs:
       name: ${{ steps.version.outputs.name }}
       number: ${{ steps.version.outputs.number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Read and check the version
         id: version
@@ -54,7 +54,7 @@ jobs:
       COMPTER_BUILD_NAME: ${{ needs.version.outputs.name }}
       COMPTER_BUILD_NUMBER: ${{ needs.version.outputs.number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v4
         with:
@@ -104,7 +104,7 @@ jobs:
       COMPTER_BUILD_NAME: ${{ needs.version.outputs.name }}
       COMPTER_BUILD_NUMBER: ${{ needs.version.outputs.number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
