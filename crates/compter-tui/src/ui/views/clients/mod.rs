@@ -1,5 +1,6 @@
 //! Clients tab: every saved client with what they still owe; open one to see their projects
-//! and invoices, and to correct, rename or merge them, or remove one with nothing left
+//! and invoices, to start a new project for them, and to correct, rename or merge them, or remove
+//! one with nothing left
 
 mod changes;
 
@@ -15,9 +16,12 @@ use crate::ui::key::Key;
 use crate::ui::selection::{Nav, Selection};
 use crate::ui::theme::Theme;
 use crate::ui::view::{Action, KeyHint, Notice, View};
+use crate::ui::views::project_form;
 use crate::ui::widgets::{header, money_in, panel, status_span};
 use compter_core::domain::ClientId;
-use compter_core::services::{ClientAccount, ClientService, ClientSummary, Owed, ServiceError};
+use compter_core::services::{
+    ClientAccount, ClientService, ClientSummary, Owed, ProjectService, ServiceError,
+};
 use compter_core::storage::{ClientRepository, InvoiceRepository, ProjectRepository};
 
 const LIST_HINTS: &[KeyHint] = &[
@@ -30,6 +34,7 @@ const LIST_HINTS: &[KeyHint] = &[
 const ACCOUNT_HINTS: &[KeyHint] = &[
     KeyHint::new("j/k", "move"),
     KeyHint::new("Tab", "projects/invoices"),
+    KeyHint::new("n", "new project"),
     KeyHint::new("e", "edit client"),
     KeyHint::new("r", "rename"),
     KeyHint::new("m", "merge into…"),
@@ -93,6 +98,8 @@ impl Opened {
 
 pub struct ClientsView<R> {
     service: ClientService<R>,
+    /// Creates a project for the opened client
+    projects: ProjectService<R>,
     clients: Vec<Listed>,
     /// Positions in `clients` of the rows matching the search; `selection` moves over these
     visible: Vec<usize>,
@@ -100,6 +107,8 @@ pub struct ClientsView<R> {
     selection: Selection,
     opened: Option<Opened>,
     search: Option<Form>,
+    /// A new project for the opened client
+    creating: Option<Form>,
     /// Correcting the opened client's details
     editing: Option<Form>,
     renaming: Option<Form>,
@@ -110,15 +119,20 @@ pub struct ClientsView<R> {
 }
 
 impl<R: ClientRepository + ProjectRepository + InvoiceRepository> ClientsView<R> {
-    pub fn new(service: ClientService<R>) -> Result<Self, ServiceError> {
+    pub fn new(
+        service: ClientService<R>,
+        projects: ProjectService<R>,
+    ) -> Result<Self, ServiceError> {
         let mut view = Self {
             service,
+            projects,
             clients: Vec::new(),
             visible: Vec::new(),
             filter: Filter::default(),
             selection: Selection::default(),
             opened: None,
             search: None,
+            creating: None,
             editing: None,
             renaming: None,
             merging: None,
@@ -175,6 +189,41 @@ impl<R: ClientRepository + ProjectRepository + InvoiceRepository> ClientsView<R>
             }
             Err(error) => Action::Notify(Notice::error(error.to_string())),
         }
+    }
+
+    /// The project form for the opened client, their name and details filled in
+    fn start_new_project(&mut self) -> Action {
+        let Some(opened) = &self.opened else {
+            return Action::Ignored;
+        };
+        self.creating = Some(project_form::for_client(&opened.account.client));
+        Action::Notify(Notice::info(format!(
+            "New project for {}",
+            opened.account.client.name()
+        )))
+    }
+
+    /// Create the project, then show it selected in the opened client's projects
+    fn submit_new_project(&mut self, form: &Form) -> Result<Notice, String> {
+        let draft = project_form::project_draft(form)?;
+        let project = self.projects.create(draft).map_err(|e| e.to_string())?;
+        // The project is saved: close the form even if the re-read fails, so a retry can't
+        // create it twice
+        if let Err(error) = self.reload() {
+            return Ok(Notice::error(format!(
+                "Project created, but the client could not be re-read: {error}"
+            )));
+        }
+        if let Some(opened) = &mut self.opened {
+            let id = project.id();
+            if let Some(index) = opened.account.projects.iter().position(|p| p.id() == id) {
+                opened.focus = Focus::Projects;
+                opened.projects.select(index);
+            }
+        }
+        Ok(Notice::success(
+            "Project created; add milestones on the Projects tab",
+        ))
     }
 
     fn search(&mut self, form: &Form) -> Result<Notice, String> {
@@ -453,7 +502,11 @@ impl<R: ClientRepository + ProjectRepository + InvoiceRepository> View for Clien
             Some(opened) => opened.render(frame, area, theme),
             None => self.render_list(frame, area, theme),
         }
-        let form = self.search.as_ref().or(self.editing.as_ref());
+        let form = self
+            .search
+            .as_ref()
+            .or(self.creating.as_ref())
+            .or(self.editing.as_ref());
         if let Some(form) = form.or(self.renaming.as_ref()) {
             form.render(frame, theme);
         }
@@ -474,6 +527,11 @@ impl<R: ClientRepository + ProjectRepository + InvoiceRepository> View for Clien
         if let Some(form) = self.search.take() {
             let (form, action) = form.step(key, |form| self.search(form));
             self.search = form;
+            return action;
+        }
+        if let Some(form) = self.creating.take() {
+            let (form, action) = form.step(key, |form| self.submit_new_project(form));
+            self.creating = form;
             return action;
         }
         if let Some(form) = self.editing.take() {
@@ -500,6 +558,7 @@ impl<R: ClientRepository + ProjectRepository + InvoiceRepository> View for Clien
                 self.opened = None;
                 Action::Handled
             }
+            Some(_) if key == Key::Char('n') => self.start_new_project(),
             Some(_) if key == Key::Char('e') => self.start_edit(),
             Some(_) if key == Key::Char('r') => self.start_rename(),
             Some(_) if key == Key::Char('m') => self.start_merge(),
@@ -519,6 +578,7 @@ impl<R: ClientRepository + ProjectRepository + InvoiceRepository> View for Clien
         } else if let Some(form) = self
             .search
             .as_ref()
+            .or(self.creating.as_ref())
             .or(self.editing.as_ref())
             .or(self.renaming.as_ref())
         {

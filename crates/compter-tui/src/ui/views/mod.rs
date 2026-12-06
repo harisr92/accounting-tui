@@ -5,6 +5,7 @@ mod expenses;
 mod invoices;
 mod payment;
 mod placeholder;
+mod project_form;
 mod projects;
 mod reports;
 mod settings;

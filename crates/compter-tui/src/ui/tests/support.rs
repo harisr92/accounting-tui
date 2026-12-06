@@ -13,7 +13,7 @@ use crate::ui::views::{
 };
 use compter_core::services::{
     ClientService, DashboardService, ExpenseService, InvoiceService, PreferencesService,
-    ReportService,
+    ProjectService, ReportService,
 };
 use compter_core::storage::{DataDir, Store};
 
@@ -29,7 +29,9 @@ pub fn clients_app(store: &Store) -> App {
     let repo = store.repository();
     let views: Vec<Box<dyn View>> = vec![
         Box::new(ProjectsView::new(repo.clone(), None).unwrap()),
-        Box::new(ClientsView::new(ClientService::new(repo)).unwrap()),
+        Box::new(
+            ClientsView::new(ClientService::new(repo.clone()), ProjectService::new(repo)).unwrap(),
+        ),
     ];
     App::new(views, Theme::default())
 }

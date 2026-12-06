@@ -406,3 +406,53 @@ fn an_address_keeps_every_line_through_an_edit() {
         assert!(form.contains(line), "missing {line:?}\n{form}");
     }
 }
+
+#[test]
+fn a_new_project_from_a_client_starts_with_their_details() {
+    let store = demo::store().unwrap();
+    let mut app = clients_app(&store);
+    app.handle_key(Key::Char('2'));
+    type_keys(&mut app, "/germany\n");
+    app.handle_key(Key::Enter);
+    let opened = screen(&app, W, H);
+    assert!(opened.contains("n new project"), "{opened}");
+
+    app.handle_key(Key::Char('n'));
+    let form = screen(&app, W, H);
+    for expected in ["New project", "Initrode GmbH", "Germany", "EUR"] {
+        assert!(form.contains(expected), "missing {expected:?}\n{form}");
+    }
+
+    type_keys(&mut app, "Pen Test\n");
+    let saved = screen(&app, W, H);
+    assert!(saved.contains("Projects (2)"), "{saved}");
+    assert!(saved.contains("Pen Test"), "{saved}");
+    assert!(
+        saved.contains("add milestones on the Projects tab"),
+        "{saved}"
+    );
+
+    let projects = ProjectService::new(store.repository());
+    let summary = projects
+        .list()
+        .unwrap()
+        .into_iter()
+        .find(|p| p.name() == "Pen Test")
+        .unwrap();
+    let project = projects.load(summary.id()).unwrap();
+    assert_eq!(project.client_details().name, "Initrode GmbH");
+    assert_eq!(project.currency().code(), "EUR");
+}
+
+#[test]
+fn a_new_project_without_a_name_keeps_the_form_open() {
+    let store = demo::store().unwrap();
+    let mut app = clients_app(&store);
+    app.handle_key(Key::Char('2'));
+    app.handle_key(Key::Enter);
+    app.handle_key(Key::Char('n'));
+    app.handle_key(Key::Enter);
+    let refused = screen(&app, W, H);
+    assert!(refused.contains("New project"), "{refused}");
+    assert!(refused.contains("Projects (1)"), "{refused}");
+}
