@@ -171,6 +171,13 @@ compter-tui/src/app.rs (crate root) → compter-tui/src/tests/app_tests.rs
 - `unwrap`/`expect` are fine in tests. Name tests after the behaviour (`transitions_cannot_be_skipped_or_repeated`), not the function.
 - Cross-module integration tests (e.g. a database file on a temp dir) go in `crates/compter-core/tests/` and use the `compter_core` library crate.
 
+## Version control
+
+- Commit with the GitButler CLI (`but`), never `git` write commands.
+- Work on a new branch named for its kind: `feat/`, `fix/`, `chore/`, `refactor/`, `docs/`, `test/`, `build/` or `ci/`, then a short kebab-case name (`feat/new-project-from-client`). One branch per topic.
+- Micro commits: each commit is one small, self-contained step that builds and passes its tests on its own.
+- Commit messages are a single line, in the same `type: summary` style as the branch (`fix: keep the form open on a failed save`). No body.
+
 ## Before you call a change done
 
 ```bash
