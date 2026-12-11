@@ -10,7 +10,9 @@ import 'error.dart';
 import 'expenses.dart';
 import 'handoff.dart';
 import 'invoicing.dart';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+
 import 'profile.dart';
 import 'reports.dart';
 import 'rows.dart';
