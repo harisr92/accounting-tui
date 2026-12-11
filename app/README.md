@@ -60,6 +60,22 @@ flutter test integration_test                  # on the running simulator or emu
 cargo test -p compter-mobile                   # the Rust API, from the repo root
 ```
 
+### On your own iPhone without a paid Apple Developer account
+
+A free (Personal) team can't sign iCloud or Push Notifications, which `Runner.entitlements`
+asks for. Sign with the empty `Runner/Personal.entitlements` instead. Flutter passes any
+`FLUTTER_XCODE_*` variable to Xcode as a build setting, so the project stays as it is:
+
+```bash
+FLUTTER_XCODE_CODE_SIGN_ENTITLEMENTS="$PWD/ios/Runner/Personal.entitlements" \
+  flutter run --release -d <device id from `flutter devices`>
+```
+
+The first time, trust the certificate on the phone: **Settings → General → VPN & Device
+Management**. That build has no iCloud sync (it acts as signed out of iCloud) and no
+notifications. It may also open read-only, because in-app purchases need a paid team. The
+app expires after 7 days; run the command again to reinstall it, and your data stays.
+
 After changing anything under `crates/compter-mobile/src/api`, run
 `flutter_rust_bridge_codegen generate && cargo fmt --all` here. The generator formats its Rust
 in rustfmt's older style, which `cargo fmt --check` refuses.
