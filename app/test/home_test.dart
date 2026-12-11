@@ -4,8 +4,8 @@ import 'package:compter/src/rust/api/app.dart';
 import 'package:compter/src/rust/api/invoicing.dart';
 import 'package:compter/src/sync/sync_controller.dart';
 import 'package:compter/src/ui/figures.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

@@ -1,5 +1,5 @@
 import 'package:compter/src/ui/large_title.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The bar's title stays hidden over the large title and slides in once it scrolls under

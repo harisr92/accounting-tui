@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// compter's green, the seed of every colour in the light and dark themes
 const _seed = Color(0xFF2E6B5E);

@@ -7,7 +7,7 @@ import 'package:compter/src/sync/cloud.dart';
 import 'package:compter/src/sync/manual.dart';
 import 'package:compter/src/sync/storage.dart';
 import 'package:compter/src/sync/sync_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Drive's app folder in memory; [offline] makes every call fail as with no network
 class FakeFolder implements CloudFolder {

@@ -2,7 +2,7 @@ import 'package:compter/main.dart';
 import 'package:compter/src/compter.dart';
 import 'package:compter/src/rust/api/app.dart';
 import 'package:compter/src/rust/frb_generated.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

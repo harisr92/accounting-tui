@@ -1,5 +1,5 @@
 import 'package:compter/src/ui/collapsing_fab.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The floating button folds to a round icon while scrolling down and opens again on the way up

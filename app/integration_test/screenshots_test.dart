@@ -8,7 +8,7 @@ import 'package:compter/src/onboarding.dart';
 import 'package:compter/src/rust/api/app.dart';
 import 'package:compter/src/rust/frb_generated.dart';
 import 'package:compter/src/ui/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Frosted glass: the bars' see-through background, so what scrolls under them shows blurred
 class Glass extends StatelessWidget {

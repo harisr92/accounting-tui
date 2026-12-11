@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One choice in an action sheet
 typedef SheetAction<T> = ({IconData icon, String label, T value});
