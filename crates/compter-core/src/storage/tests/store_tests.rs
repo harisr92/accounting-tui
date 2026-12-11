@@ -1,4 +1,4 @@
-use redb::ReadableDatabase;
+use redb::{ReadableDatabase, ReadableTable};
 
 use crate::storage::tables::{META, SCHEMA_KEY, SCHEMA_VERSION};
 use crate::storage::{DataDir, StorageError, Store};

@@ -12,7 +12,7 @@ env:
   CARGO_TERM_COLOR: always
   # Exact: the Dart and Rust halves of flutter_rust_bridge must match this version
   FRB_VERSION: "2.13.0"
-  FLUTTER_VERSION: "3.47.7"
+  FLUTTER_VERSION: "3.50.0"
 
 jobs:
   # The bindings are current, and the screens pass their tests against the real Rust core

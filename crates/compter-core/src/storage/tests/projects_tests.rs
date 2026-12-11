@@ -1,5 +1,5 @@
 use bigdecimal::BigDecimal;
-use redb::ReadableDatabase;
+use redb::{ReadableDatabase, ReadableTable};
 
 use crate::demo;
 use crate::domain::{Billing, Client, ClientDetails, Project, ProjectId, ProjectStatus};
