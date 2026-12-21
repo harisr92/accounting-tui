@@ -81,5 +81,5 @@ dependencies {
     // would apply the Kotlin Gradle Plugin, which Flutter is dropping for plugins
     implementation("com.google.android.play:review:2.0.2")
     // FileProvider, which hands a PDF to the phone's viewer (MainActivity)
-    implementation("androidx.core:core:1.19.1")
+    implementation("androidx.core:core:1.20.0")
 }
